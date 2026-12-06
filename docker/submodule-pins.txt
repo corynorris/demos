@@ -1,13 +1,13 @@
 # Pinned commits for the app submodules (mirror of git submodule status).
 # Kept in sync manually when submodules are bumped; used by the root Dockerfile
 # to clone each app at the exact commit deployed.
-roguelike 7595faf5cd604979ee51dfc2f4419f8c3e6c8dca
-life 700f977fbd5c39745f1cf3ca9d20a7e81bca5123
-recipebox f57c0cbd83cb4be40c6d73d9d356e26fc3f93f41
+roguelike 0b448e40b44ad3544e403f952b36fbf212edc191
+life 3d8a172f86389a0d28d6e13c65c026d5e8db49f9
+recipebox 5549b8f4526addf34c71abc00fe09558904846b5
 tilemap 3360ac749b1b680d47a549898dad1cd324ed5dc5
-voting-app-react 0b502694f9cf730c9ef60af117935919f4410730
-socket-io-chat-app 94c0835f1f9599877ed763c13a29000af39366b2
+voting-app-react e09a8bbc0358d59f6f4903d6637e2ee5c772574d
+socket-io-chat-app caa83954aa3ddb73da9145333bc776570c444111
 react-comment-box c57138a93732fee4a0b34fe704fe9167bf21f8fe
-url-shortener 7a002addcf9a6609db8d80f9776c75963d83473d
+url-shortener b822c33ca7606b57a76415ba34c8336199e17dd0
 spaced-repitition 5ca9ad701d29184567deddc5f65cd63c1557d9c7
-trello 365c8167199674c3bf8ebbd198ba53b5485b72a8
+trello 58e5dae9349fb1cfcf1d0766a8e27a6802d22931

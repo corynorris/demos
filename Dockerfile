@@ -60,28 +60,32 @@ RUN chmod +x /usr/local/bin/set-vite-base.sh
 # ── voting (Express + Socket.IO) → 8090 ──────────────────────────────────────
 COPY --from=fetch /src/voting-app-react /src/voting-app-react
 WORKDIR /src/voting-app-react
-RUN rm -f pnpm-workspace.yaml && \
-    pnpm install --no-frozen-lockfile --ignore-scripts && \
+# This app keeps pnpm-workspace.yaml: it carries the ws security override
+# (GHSA-37g9-w4hg-h9qr — engine.io-client still pins ws ~8.21.0). The file must
+# exist for both the build install and the --prod install below, otherwise
+# pnpm re-resolves ws back to the vulnerable 8.21.3. Its allowBuilds entry is
+# inert because both installs run with --ignore-scripts.
+RUN pnpm install --no-frozen-lockfile --ignore-scripts && \
     pnpm rebuild @swc/core esbuild && \
     set-vite-base.sh /voting/ && \
     sed -i "s|io(SOCKET_URL, {|io(SOCKET_URL, { path: '/voting/socket.io',|" src/socket.ts && \
     pnpm run build && \
     sed -i "s|new Server(httpServer, {|new Server(httpServer, { path: '/voting/socket.io',|" dist-server/server/index.js && \
-    mkdir -p /out/voting && cp -a package.json pnpm-lock.yaml /out/voting/ && \
+    mkdir -p /out/voting && cp -a package.json pnpm-lock.yaml pnpm-workspace.yaml /out/voting/ && \
     cp -a dist /out/voting/dist && cp -a dist-server /out/voting/dist-server
 RUN cd /out/voting && pnpm install --no-frozen-lockfile --prod --ignore-scripts
 
 # ── chat (Express + Socket.IO) → 3000 ────────────────────────────────────────
 COPY --from=fetch /src/socket-io-chat-app /src/socket-io-chat-app
 WORKDIR /src/socket-io-chat-app
-RUN rm -f pnpm-workspace.yaml && \
-    pnpm install --no-frozen-lockfile --ignore-scripts && \
+# Keeps pnpm-workspace.yaml for the same ws override as voting above.
+RUN pnpm install --no-frozen-lockfile --ignore-scripts && \
     pnpm rebuild @swc/core esbuild && \
     set-vite-base.sh /chat/ && \
     sed -i "s|const socket: Socket = io();|const socket: Socket = io({ path: '/chat/socket.io' });|" src/socket.ts && \
     pnpm run build && \
     sed -i "s|new Server(http);|new Server(http, { path: '/chat/socket.io' });|" dist/server/index.js && \
-    mkdir -p /out/chat && cp -a package.json pnpm-lock.yaml /out/chat/ && \
+    mkdir -p /out/chat && cp -a package.json pnpm-lock.yaml pnpm-workspace.yaml /out/chat/ && \
     cp -a dist /out/chat/dist
 RUN cd /out/chat && pnpm install --no-frozen-lockfile --prod --ignore-scripts
 
